@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Wardrobe Assistant</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffff;
+      max-width: 800px;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #2c3e50;
+      color: #ffffff;
+      padding: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #bdc3c7;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 650px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #fff;
+      color: #2d3748;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: #3182ce;
+    }
+
+    button {
+      width: 100%;
+      background-color: #3182ce;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #2b6cb0;
+    }
+
+    .result-card {
+      background: #f8fafc;
+      border: 1fr solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .match-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .match-score-badge {
+      background-color: #38a169;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .outfit-details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .outfit-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .outfit-item-label {
+      font-size: 0.75rem;
+      color: #718096;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .outfit-item-value {
+      font-size: 0.95rem;
+      color: #1a202c;
+      font-weight: 500;
+    }
+
+    .tip-box {
+      margin-top: 16px;
+      padding: 12px;
+      background-color: #ebf8ff;
+      border-left: 4px solid #3182ce;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: #2c5282;
+    }
+
+    .error-message {
+      color: #e53e3e;
+      font-size: 0.85rem;
+      margin-top: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Smart Wardrobe Assistant</h1>
+      <p>Personalized outfit recommendations tailored to your day</p>
+    </header>
+
+    <div class="main-content">
+      <div class="input-section">
+        <div class="form-group">
+          <label for="weather">Weather Condition</label>
+          <select id="weather">
+            <option value="sunny">Sunny / Clear</option>
+            <option value="rainy">Rainy / Wet</option>
+            <option value="cold">Cold / Snow</option>
+            <option value="windy">Windy / Breezy</option>
+            <option value="hot">Hot / Humid</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="temperature">Temperature (°C)</label>
+          <input type="number" id="temperature" value="22" placeholder="e.g. 20">
+          <div id="temp-error" class="error-message">Please enter a valid temperature.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="event">Calendar Event</label>
+          <select id="event">
+            <option value="casual">Casual Day Out</option>
+            <option value="business">Business / Work Meeting</option>
+            <option value="formal">Formal Event / Dinner</option>
+            <option value="workout">Gym / Workout</option>
+            <option value="date">Date Night</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="style">Style Preference</label>
+          <select id="style">
+            <option value="minimalist">Minimalist</option>
+            <option value="streetwear">Streetwear</option>
+            <option value="classic">Classic / Elegant</option>
+            <option value="sporty">Sporty</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="color">Color Palette</label>
+          <select id="color">
+            <option value="neutral">Neutral (Black, White, Beige)</option>
+            <option value="earth">Earth Tones (Brown, Olive, Ochre)</option>
+            <option value="vibrant">Vibrant / Bright Colors</option>
+            <option value="monochrome">Monochrome / Dark</option>
+          </select>
+        </div>
+
+        <button id="suggest-btn">Suggest Outfit</button>
+      </div>
+
+      <div class="result-card" id="result">
+        <div>
+          <div class="match-header">
+            <span class="match-title">Today's Outfit</span>
+            <span id="match-score" class="match-score-badge">95% Match</span>
+          </div>
+
+          <div class="outfit-details">
+            <div class="outfit-item">
+              <span class="outfit-item-label">Top</span>
+              <span id="outfit-top" class="outfit-item-value">--</span>
+            </div>
+            <div class="outfit-item">
+              <span class="outfit-item-label">Bottom</span>
+              <span id="outfit-bottom" class="outfit-item-value">--</span>
+            </div>
+            <div class="outfit-item">
+              <span class="outfit-item-label">Outerwear</span>
+              <span id="outfit-outerwear" class="outfit-item-value">--</span>
+            </div>
+            <div class="outfit-item">
+              <span class="outfit-item-label">Footwear</span>
+              <span id="outfit-footwear" class="outfit-item-value">--</span>
+            </div>
+            <div class="outfit-item">
+              <span class="outfit-item-label">Accessories</span>
+              <span id="outfit-accessories" class="outfit-item-value">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="outfit-tip" class="tip-box">
+          Select your criteria and click "Suggest Outfit" to get your recommendation.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wardrobeData = {
+      tops: {
+        casual: {
+          minimalist: "Organic Cotton Crew-Neck Tee",
+          streetwear: "Oversized Boxy Graphic T-Shirt",
+          classic: "Fitted Polo Shirt",
+          sporty: "Athletic Breathable Tee"
+        },
+        business: {
+          minimalist: "Tailored Crisp White Shirt",
+          streetwear: "Relaxed Fit Oxford Button-Down",
+          classic: "Structured Dress Shirt / Silk Blouse",
+          sporty: "Performance Stretch Dress Shirt"
+        },
+        formal: {
+          minimalist: "Sleek Tuxedo Shirt / Formal Top",
+          streetwear: "Patterned Silk Dress Shirt",
+          classic: "Tailored Formal Dress Shirt",
+          sporty: "Fitted Stretch Dress Shirt"
+        },
+        workout: {
+          minimalist: "Seamless Training Top",
+          streetwear: "Sleeveless Gym Tank Top",
+          classic: "Performance Polo Shirt",
+          sporty: "Moisture-Wicking Tech Tee"
+        },
+        date: {
+          minimalist: "Fine Knit Crewneck Sweater",
+          streetwear: "Open Collar Cuban Shirt",
+          classic: "Tailored Linen/Silk Blend Shirt",
+          sporty: "Fitted Merino Wool Polo"
+        }
+      },
+      bottoms: {
+        casual: {
+          minimalist: "Straight-Leg Neutral Chinos",
+          streetwear: "Baggy Cargo Pants",
+          classic: "Slim Denim Jeans",
+          sporty: "Tapered Sweatpants"
+        },
+        business: {
+          minimalist: "Flat-Front Tailored Trousers",
+          streetwear: "Cropped Pleated Trousers",
+          classic: "Pressed Suit Trousers / Pencil Skirt",
+          sporty: "Stretch Commuter Pants"
+        },
+        formal: {
+          minimalist: "Tailored Black Tuxedo Trousers",
+          streetwear: "High-Waisted Wide-Leg Trousers",
+          classic: "Formal Wool Suit Trousers",
+          sporty: "Tailored Stretch Dress Trousers"
+        },
+        workout: {
+          minimalist: "Minimal Athletic Shorts",
+          streetwear: "Graphic Track Shorts",
+          classic: "Classic Gym Shorts",
+          sporty: "Performance Compression Shorts"
+        },
+        date: {
+          minimalist: "Dark Slim-Fit Chinos",
+          streetwear: "Relaxed Tapered Denim",
+          classic: "Tailored Dress Trousers",
+          sporty: "Sleek Athletic-Fit Chinos"
+        }
+      },
+      footwear: {
+        casual: {
+          minimalist: "Clean White Leather Sneakers",
+          streetwear: "Chunky Retro Sneakers",
+          classic: "Leather Loafers",
+          sporty: "Lightweight Running Shoes"
+        },
+        business: {
+          minimalist: "Sleek Leather Derby Shoes",
+          streetwear: "Polished Chunky Loafers",
+          classic: "Classic Oxford Shoes / Heels",
+          sporty: "Smart Hybrid Dress Sneakers"
+        },
+        formal: {
+          minimalist: "Minimal Patent Leather Shoes",
+          streetwear: "Designer Statement Boots",
+          classic: "Polished Oxford Shoes / Formal Heels",
+          sporty: "Dress Loafers"
+        },
+        workout: {
+          minimalist: "Monochrome Training Shoes",
+          streetwear: "High-Top Basketball Shoes",
+          classic: "Classic Running Sneakers",
+          sporty: "Cushioned Performance Runners"
+        },
+        date: {
+          minimalist: "Suede Chelsea Boots",
+          streetwear: "Leather High-Top Sneakers",
+          classic: "Penny Loafers / Elegant Flats",
+          sporty: "Clean Minimalist Leather Sneakers"
+        }
+      }
+    };
+
+    function generateOutfit() {
+      const weather = document.getElementById('weather').value;
+      const tempInput = document.getElementById('temperature').value;
+      const event = document.getElementById('event').value;
+      const style = document.getElementById('style').value;
+      const color = document.getElementById('color').value;
+      const tempError = document.getElementById('temp-error');
+
+      let temp = parseFloat(tempInput);
+      if (isNaN(temp)) {
+        tempError.style.display = 'block';
+        temp = 20; // Default fallback
+      } else {
+        tempError.style.display = 'none';
+      }
+
+      // Pick Base Top, Bottom, Footwear
+      let top = wardrobeData.tops[event][style];
+      let bottom = wardrobeData.bottoms[event][style];
+      let footwear = wardrobeData.footwear[event][style];
+      let outerwear = "None required";
+      let accessories = [];
+      let matchScore = 90;
+
+      // Color Palette Adjustments
+      const colorPrefixes = {
+        neutral: "Neutral / Soft ",
+        earth: "Earth-toned ",
+        vibrant: "Pop-color / Bold ",
+        monochrome: "Monochrome "
+      };
+      
+      top = colorPrefixes[color] + top;
+
+      // Outerwear & Weather Logic
+      if (temp < 10 || weather === 'cold') {
+        if (event === 'formal' || event === 'business') {
+          outerwear = "Heavy Wool Overcoat";
+        } else if (style === 'streetwear') {
+          outerwear = "Puffer Jacket / Parka";
+        } else {
+          outerwear = "Insulated Winter Jacket";
+        }
+        accessories.push("Warm Scarf", "Beanie");
+        matchScore += 4;
+      } else if (temp < 18 || weather === 'windy') {
+        if (event === 'workout') {
+          outerwear = "Zip-up Windbreaker";
+        } else if (style === 'minimalist' || style === 'classic') {
+          outerwear = "Trench Coat / Cardigan";
+        } else {
+          outerwear = "Denim or Bomber Jacket";
+        }
+        accessories.push("Light Scarf");
+        matchScore += 3;
+      } else if (weather === 'rainy') {
+        outerwear = "Waterproof Rain Shell / Mac Coat";
+        accessories.push("Compact Umbrella");
+        matchScore += 5;
+      } else if (temp > 28 || weather === 'hot') {
+        outerwear = "None (Light single layer)";
+        accessories.push("UV Protection Sunglasses");
+        matchScore += 2;
+      }
+
+      // Sun & General Accessories
+      if (weather === 'sunny') {
+        accessories.push("Sunglasses", "Cap / Sun Hat");
+      }
+      if (event === 'business' || event === 'formal') {
+        accessories.push("Leather Belt", "Classic Watch");
+      } else if (event === 'workout') {
+        accessories.push("Fitness Tracker", "Gym Water Bottle");
+      } else if (style === 'streetwear') {
+        accessories.push("Crossbody Bag", "Chain Necklace");
+      } else if (style === 'minimalist') {
+        accessories.push("Minimalist Watch");
+      }
+
+      // Calculate confidence percentage
+      matchScore = Math.min(99, Math.max(75, matchScore + Math.floor(Math.random() * 5)));
+
+      // Generate Tip Summary
+      let tip = "";
+      if (weather === 'rainy') {
+        tip = "Weather Alert: Make sure footwear is water-resistant today.";
+      } else if (temp > 25) {
+        tip = "Heat Tip: Breathable fabrics like linen or cotton will keep you comfortable.";
+      } else if (temp < 12) {
+        tip = "Cold Tip: Layering is key! Add a thermal base layer if staying outside long.";
+      } else if (event === 'business' || event === 'formal') {
+        tip = "Event Tip: Ensure items are pressed and well-fitted for a sharp impression.";
+      } else {
+        tip = "Style Tip: You're all set! Balanced for both comfort and your preferred aesthetic.";
+      }
+
+      // Update DOM
+      document.getElementById('outfit-top').textContent = top;
+      document.getElementById('outfit-bottom').textContent = bottom;
+      document.getElementById('outfit-outerwear').textContent = outerwear;
+      document.getElementById('outfit-footwear').textContent = footwear;
+      document.getElementById('outfit-accessories').textContent = accessories.length ? accessories.join(", ") : "None";
+      document.getElementById('match-score').textContent = matchScore + "% Match";
+      document.getElementById('outfit-tip').textContent = tip;
+    }
+
+    document.getElementById('suggest-btn').addEventListener('click', generateOutfit);
+
+    // Initial run on load
+    generateOutfit();
+  </script>
+</body>
+</html>

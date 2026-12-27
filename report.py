@@ -63,6 +63,11 @@ def docstrings(path: Path) -> dict:
 
 def plain_failure(text: str) -> str:
     """Turn a pytest failure into one readable sentence where possible."""
+    m = re.search(r"assert\s+([-\d.]+)\s+in\s+\[([^\]]*)\]", text)
+    if m:
+        shown = re.search(r"\(\s*'([^']{1,80})'\s*\)", text)
+        got = ("the page shows '%s'" % shown.group(1)) if shown else ("it got [%s]" % m.group(2))
+        return f"Expected {m.group(1)} but {got}."
     m = re.search(r"where\s+([-\d.]+)\s*=\s*abs\(\(?\s*([-\d.]+)\s*-\s*([-\d.]+)", text)
     if m:
         return f"Got {m.group(2)} but expected {m.group(3)} (off by {m.group(1)})."

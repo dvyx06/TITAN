@@ -1,7 +1,7 @@
 {
   "app": "bmi-calculator",
   "idea": "bmi calculator",
-  "created": "23 Dec 2026, 13:32",
+  "created": "27 Dec 2026, 12:47",
   "file_kb": 3.2,
   "verdict": "PASS",
   "summary": {
@@ -45,7 +45,7 @@
     {
       "name": "Loads quickly",
       "status": "pass",
-      "detail": "Loaded in 16 ms."
+      "detail": "Loaded in 14 ms."
     },
     {
       "name": "Page is not blank",

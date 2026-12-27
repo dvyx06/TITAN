@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pantry Recipe Finder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      color: #333;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #2c3e50;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 12px;
+    }
+
+    .quick-select-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .quick-btn {
+      background-color: #eef2f5;
+      border: 1px solid #cfd8dc;
+      color: #455a64;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-btn:hover {
+      background-color: #e2e8f0;
+      border-color: #b0bec5;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-add {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    .btn-add:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-find {
+      background-color: #10b981;
+      color: white;
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .btn-find:hover {
+      background-color: #059669;
+    }
+
+    .btn-clear {
+      background-color: transparent;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    .btn-clear:hover {
+      background-color: #fef2f2;
+    }
+
+    .pantry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pantry-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px;
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pantry-empty {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-style: italic;
+      padding: 4px 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .chip .remove {
+      margin-left: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #0284c7;
+    }
+
+    .chip .remove:hover {
+      color: #0369a1;
+    }
+
+    .recipe-card {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border-left: 5px solid #cbd5e1;
+    }
+
+    .recipe-card.high-match {
+      border-left-color: #10b981;
+    }
+
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .recipe-title {
+      font-size: 1.15rem;
+      color: #1e293b;
+    }
+
+    .match-score {
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .score-high {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .score-med {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .score-low {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .recipe-time {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .ingredient-section {
+      margin-top: 8px;
+    }
+
+    .ingredient-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .tag-match {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-missing {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #64748b;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Pantry Recipe Finder</h1>
+      <p>Select or type ingredients you have, and discover what you can cook!</p>
+    </header>
+
+    <div class="card">
+      <div class="section-title">Quick Select Ingredients</div>
+      <div id="quick-select" class="quick-select-container"></div>
+
+      <div class="section-title">Add Custom Ingredient</div>
+      <div class="input-row">
+        <input type="text" id="ingredient-input" placeholder="Type an ingredient (e.g., Garlic)...">
+        <button id="add-ingredient" class="btn-add">Add</button>
+      </div>
+
+      <div class="pantry-header">
+        <div class="section-title" style="margin: 0;">Your Pantry Ingredients</div>
+        <button id="clear-pantry" class="btn-clear">Clear All</button>
+      </div>
+      <div id="pantry-list" class="pantry-list"></div>
+
+      <button id="find-recipes" class="btn-find">Find Recipes</button>
+    </div>
+
+    <div class="section-title">Suggested Recipes</div>
+    <div id="results">
+      <div class="no-results" id="empty-state">Add ingredients to your pantry and click "Find Recipes"!</div>
+    </div>
+  </div>
+
+  <script>
+    // Sample Recipe Database
+    const RECIPES = [
+      {
+        title: "Classic Omelet",
+        time: "10 mins",
+        ingredients: ["Eggs", "Milk", "Butter", "Cheese", "Salt", "Pepper"]
+      },
+      {
+        title: "Garlic Butter Pasta",
+        time: "15 mins",
+        ingredients: ["Pasta", "Garlic", "Butter", "Cheese", "Salt", "Parsley"]
+      },
+      {
+        title: "Tomato Salad",
+        time: "5 mins",
+        ingredients: ["Tomatoes", "Onion", "Olive Oil", "Salt", "Pepper"]
+      },
+      {
+        title: "Chicken Fried Rice",
+        time: "20 mins",
+        ingredients: ["Chicken", "Rice", "Eggs", "Garlic", "Onion", "Soy Sauce", "Oil"]
+      },
+      {
+        title: "Grilled Cheese Sandwich",
+        time: "10 mins",
+        ingredients: ["Bread", "Cheese", "Butter"]
+      },
+      {
+        title: "Pancakes",
+        time: "15 mins",
+        ingredients: ["Flour", "Milk", "Eggs", "Butter", "Sugar", "Baking Powder"]
+      },
+      {
+        title: "Tomato Soup",
+        time: "25 mins",
+        ingredients: ["Tomatoes", "Onion", "Garlic", "Butter", "Milk", "Salt"]
+      }
+    ];
+
+    const QUICK_INGREDIENTS = [
+      "Eggs", "Milk", "Butter", "Cheese", "Pasta", 
+      "Tomatoes", "Garlic", "Onion", "Chicken", "Rice", "Flour", "Bread"
+    ];
+
+    let pantry = ["Eggs", "Milk", "Cheese"];
+
+    // DOM Elements
+    const quickSelectContainer = document.getElementById("quick-select");
+    const ingredientInput = document.getElementById("ingredient-input");
+    const addBtn = document.getElementById("add-ingredient");
+    const pantryListContainer = document.getElementById("pantry-list");
+    const findRecipesBtn = document.getElementById("find-recipes");
+    const clearPantryBtn = document.getElementById("clear-pantry");
+    const resultsContainer = document.getElementById("results");
+
+    // Initialize UI
+    function init() {
+      renderQuickSelect();
+      renderPantry();
+      
+      // Event Listeners
+      addBtn.addEventListener("click", handleAddIngredient);
+      ingredientInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") handleAddIngredient();
+      });
+      findRecipesBtn.addEventListener("click", calculateRecipes);
+      clearPantryBtn.addEventListener("click", clearPantry);
+    }
+
+    // Render Quick Select Buttons
+    function renderQuickSelect() {
+      quickSelectContainer.innerHTML = "";
+      QUICK_INGREDIENTS.forEach(ing => {
+        const btn = document.createElement("button");
+        btn.className = "quick-btn";
+        btn.textContent = "+ " + ing;
+        btn.onclick = () => addIngredient(ing);
+        quickSelectContainer.appendChild(btn);
+      });
+    }
+
+    // Render Pantry Chips
+    function renderPantry() {
+      pantryListContainer.innerHTML = "";
+      if (pantry.length === 0) {
+        pantryListContainer.innerHTML = `<span class="pantry-empty">Your pantry is empty. Add ingredients above!</span>`;
+        return;
+      }
+
+      pantry.forEach((item, index) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${item} <span class="remove" onclick="removeIngredient(${index})">&times;</span>`;
+        pantryListContainer.appendChild(chip);
+      });
+    }
+
+    // Add Ingredient
+    function addIngredient(name) {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      
+      // Case insensitive duplicate check
+      const exists = pantry.some(i => i.toLowerCase() === trimmed.toLowerCase());
+      if (!exists) {
+        pantry.push(trimmed);
+        renderPantry();
+      }
+    }
+
+    function handleAddIngredient() {
+      const val = ingredientInput.value;
+      if (val) {
+        addIngredient(val);
+        ingredientInput.value = "";
+      }
+    }
+
+    // Remove Ingredient
+    function removeIngredient(index) {
+      pantry.splice(index, 1);
+      renderPantry();
+    }
+
+    // Clear Pantry
+    function clearPantry() {
+      pantry = [];
+      renderPantry();
+    }
+
+    // Calculate Matches & Display Recipes
+    function calculateRecipes() {
+      resultsContainer.innerHTML = "";
+
+      if (pantry.length === 0) {
+        resultsContainer.innerHTML = `<div class="no-results">Please add at least one ingredient to your pantry first!</div>`;
+        return;
+      }
+
+      const pantryNormalized = pantry.map(i => i.toLowerCase().trim());
+
+      const scoredRecipes = RECIPES.map(recipe => {
+        const matching = [];
+        const missing = [];
+
+        recipe.ingredients.forEach(ing => {
+          if (pantryNormalized.includes(ing.toLowerCase().trim())) {
+            matching.push(ing);
+          } else {
+            missing.push(ing);
+          }
+        });
+
+        const total = recipe.ingredients.length;
+        const matchPercent = Math.round((matching.length / total) * 100);
+
+        return {
+          ...recipe,
+          matching,
+          missing,
+          matchPercent
+        };
+      });
+
+      // Sort by percentage descending
+      scoredRecipes.sort((a, b) => b.matchPercent - a.matchPercent);
+
+      // Filter to only recipes with at least 1 match
+      const results = scoredRecipes.filter(r => r.matching.length > 0);
+
+      if (results.length === 0) {
+        resultsContainer.innerHTML = `<div class="no-results">No recipes found matching your pantry ingredients. Try adding more items!</div>`;
+        return;
+      }
+
+      results.forEach(recipe => {
+        const card = document.createElement("div");
+        const isHighMatch = recipe.matchPercent >= 60;
+        card.className = `recipe-card ${isHighMatch ? 'high-match' : ''}`;
+
+        let scoreClass = "score-low";
+        if (recipe.matchPercent >= 70) scoreClass = "score-high";
+        else if (recipe.matchPercent >= 40) scoreClass = "score-med";
+
+        const matchingHTML = recipe.matching.length > 0
+          ? recipe.matching.map(ing => `<span class="tag tag-match">${ing}</span>`).join(" ")
+          : "<em>None</em>";
+
+        const missingHTML = recipe.missing.length > 0
+          ? recipe.missing.map(ing => `<span class="tag tag-missing">${ing}</span>`).join(" ")
+          : "<em>None (You have all ingredients!)</em>";
+
+        card.innerHTML = `
+          <div class="recipe-header">
+            <h3 class="recipe-title">${recipe.title}</h3>
+            <span class="match-score ${scoreClass}">${recipe.matchPercent}% Match</span>
+          </div>
+          <div class="recipe-time">⏱️ ${recipe.time}</div>
+          
+          <div class="ingredient-section">
+            <div class="ingredient-label">Matching Ingredients (${recipe.matching.length})</div>
+            <div class="tag-container">${matchingHTML}</div>
+          </div>
+          
+          <div class="ingredient-section">
+            <div class="ingredient-label">Missing Ingredients (${recipe.missing.length})</div>
+            <div class="tag-container">${missingHTML}</div>
+          </div>
+        `;
+
+        resultsContainer.appendChild(card);
+      });
+    }
+
+    // Run on load
+    init();
+  </script>
+</body>
+</html>

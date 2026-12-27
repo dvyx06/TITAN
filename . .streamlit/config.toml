@@ -1,0 +1,15 @@
+# Streamlit theme for TITAN: premium dark. Run `streamlit run interface/app.py` from the repo root.
+[theme]
+base = "dark"
+primaryColor = "#7C5CFF"
+backgroundColor = "#0B0D12"
+secondaryBackgroundColor = "#141822"
+textColor = "#E8EBF3"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
