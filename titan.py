@@ -1,4 +1,4 @@
-"""TITAN command line: build, test, break and repair ANY generated app.
+"""TITAN command line: build, test, break and repair ANY generated app .
 
 Put this file in the repo root (next to generator/, testing/, apps/ ...).
 
